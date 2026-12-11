@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export const KEYS = { courses: 'si.courses', path: 'si.path', targets: 'si.targets', progress: 'si.progress', quiz: 'si.quiz' };
+export const KEYS = { courses: 'si.courses', path: 'si.path', targets: 'si.targets', progress: 'si.progress', quiz: 'si.quiz', profile: 'si.profile' };
 
 export function readStored(key, fallback) {
   try {
@@ -40,4 +40,9 @@ export function useStoredState(key, fallback) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   return [value, setValue];
+}
+
+export function profileRole(fallback) {
+  const profile = readStored(KEYS.profile, null);
+  return profile && profile.role ? profile.role.replace(/\s*\(.*\)$/, '') : fallback;
 }
