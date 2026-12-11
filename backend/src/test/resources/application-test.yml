@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:skill_intelligence_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app:
+  security:
+    cookie-secure: false
+    token-secret: test-secret-key-at-least-32-characters-long
+  storage:
+    upload-dir: ${java.io.tmpdir}/skill-intelligence-test-uploads
+  ai:
+    provider: disabled

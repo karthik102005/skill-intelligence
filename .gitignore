@@ -1,2 +1,11 @@
 node_modules
 dist
+dist-ssr
+.expo
+.env
+.env.local
+backend/target
+backend/uploads
+*.log
+.DS_Store
+coverage

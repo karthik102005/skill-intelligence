@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Skill Intelligence",
+    "slug": "skill-intelligence",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "in.gov.mospi.skillintelligence",
+      "adaptiveIcon": {
+        "backgroundColor": "#14213D"
+      }
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}
