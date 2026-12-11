@@ -299,7 +299,7 @@ export function skillGap({ on, navigate }) {
       var courseBtns = document.querySelectorAll('.course-action-btn');
       var courseIdFor = function (btn) {
         var h3 = btn.closest('article') && btn.closest('article').querySelector('h3');
-        var course = h3 && COURSES.find(function (c) { return c.title === h3.textContent.trim(); });
+        var course = h3 && readStored(KEYS.courses, COURSES).find(function (c) { return c.title === h3.textContent.trim() && c.status === 'Published'; });
         return course ? course.id : null;
       };
       var markAdded = function (btn) {
