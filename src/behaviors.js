@@ -255,9 +255,11 @@ export function assessment({ on, navigate }) {
       var feedback = document.getElementById('assess-feedback');
       var answeredText = feedback.textContent.trim();
       var answers = [];
+      var scored = false;
       var domainEl = Array.prototype.find.call(document.querySelectorAll('span'), function (sp) { return sp.textContent.trim().indexOf('Domain:') === 0; });
       options.forEach(function (opt) {
         on(opt, 'click', function () {
+          if (scored) return;
           options.forEach(function (o) {
             o.classList.remove('border-light-primary', 'bg-soft-lavender');
             o.classList.add('border-light-outline-variant', 'bg-light-surface');
@@ -309,6 +311,9 @@ export function assessment({ on, navigate }) {
           currentIdx += 1;
           renderQuestion();
         } else {
+          scored = true;
+          prevBtn.disabled = true;
+          options.forEach(function (o) { o.classList.add('cursor-default'); });
           var correct = ASSESSMENT.filter(function (q, i) { return answers[i] === q.answer; }).length;
           feedback.textContent = 'Assessment submitted! You answered ' + correct + ' of ' + ASSESSMENT.length + ' correctly. Your competency profile and skill-gap recommendations have been updated.';
           feedback.classList.remove('hidden');
@@ -316,7 +321,7 @@ export function assessment({ on, navigate }) {
       });
 
       on(prevBtn, 'click', function () {
-        if (currentIdx > 0) {
+        if (!scored && currentIdx > 0) {
           currentIdx -= 1;
           renderQuestion();
         }
