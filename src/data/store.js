@@ -22,17 +22,17 @@ export function writeStored(key, value) {
 
 export function useStoredState(key, fallback) {
   const [value, setValue] = useState(() => readStored(key, fallback));
-  const fromOtherTab = useRef(null);
+  const fromOtherTab = useRef(new WeakSet());
   useEffect(() => {
     // Values loaded from another tab's save are already stored; writing them back could clobber a newer save.
-    if (value !== fromOtherTab.current) writeStored(key, value);
+    if (!(value && typeof value === 'object' && fromOtherTab.current.has(value))) writeStored(key, value);
   }, [key, value]);
   useEffect(() => {
     // Pick up saves from other open tabs so the next write builds on them.
     const onStorage = (e) => {
       if (e.key !== key && e.key !== null) return;
       const next = e.key === null ? fallback : readStored(key, fallback);
-      fromOtherTab.current = next;
+      if (next && typeof next === 'object') fromOtherTab.current.add(next);
       setValue(next);
     };
     window.addEventListener('storage', onStorage);
