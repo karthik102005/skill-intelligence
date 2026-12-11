@@ -1,0 +1,378 @@
+// Page interactions ported from the original design prototypes.
+// Each function receives `on` (an AbortSignal-bound addEventListener) and `navigate`.
+
+export function landing({ on, navigate }) {
+      // Mobile navigation toggle
+      var toggleBtn = document.getElementById('mobile-menu-toggle');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      var menuIcon = document.getElementById('mobile-menu-icon');
+
+      if (toggleBtn && drawer && menuIcon) {
+        on(toggleBtn, 'click', function () {
+          var isHidden = drawer.classList.contains('hidden');
+          drawer.classList.toggle('hidden');
+          toggleBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+          menuIcon.textContent = isHidden ? 'close' : 'menu';
+        });
+
+        var navLinks = drawer.querySelectorAll('.mobile-nav-link');
+        navLinks.forEach(function (link) {
+          on(link, 'click', function () {
+            drawer.classList.add('hidden');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            menuIcon.textContent = 'menu';
+          });
+        });
+      }
+
+      // Interactive trainer approval button in Feature 4 mockup
+      var approveBtn = document.getElementById('approve-mcq-btn');
+      if (approveBtn) {
+        on(approveBtn, 'click', function () {
+          var approved = approveBtn.getAttribute('data-approved') === 'true';
+          if (!approved) {
+            approveBtn.setAttribute('data-approved', 'true');
+            approveBtn.textContent = 'Approved & Published';
+            approveBtn.classList.remove('bg-light-primary', 'hover:bg-electric-blue');
+            approveBtn.classList.add('bg-success-green', 'text-on-success-green');
+          } else {
+            approveBtn.setAttribute('data-approved', 'false');
+            approveBtn.textContent = 'Approve & Publish';
+            approveBtn.classList.remove('bg-success-green', 'text-on-success-green');
+            approveBtn.classList.add('bg-light-primary', 'hover:bg-electric-blue');
+          }
+        });
+      }
+
+      // Subtle scroll-reveal for sections below the fold
+      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!prefersReduced && 'IntersectionObserver' in window) {
+        var revealSections = document.querySelectorAll('.reveal-section');
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.remove('is-pending');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08 });
+
+        revealSections.forEach(function (section) {
+          var rect = section.getBoundingClientRect();
+          if (rect.top > window.innerHeight) {
+            section.classList.add('is-pending');
+            observer.observe(section);
+          }
+        });
+      }
+}
+
+export function signIn({ on, navigate }) {
+      var tabSignIn = document.getElementById('tab-signin');
+      var tabSignUp = document.getElementById('tab-signup');
+      var heading = document.getElementById('auth-heading');
+      var subheading = document.getElementById('auth-subheading');
+      var roleField = document.getElementById('role-field');
+      var submitBtn = document.getElementById('submit-auth-btn');
+      var googleText = document.getElementById('google-btn-text');
+
+      function setMode(mode) {
+        if (mode === 'signin') {
+          tabSignIn.classList.add('bg-light-surface-container-lowest', 'text-midnight-navy', 'shadow-sm');
+          tabSignUp.classList.remove('bg-light-surface-container-lowest', 'text-midnight-navy', 'shadow-sm');
+          heading.textContent = 'Welcome back';
+          subheading.textContent = 'Sign in with your Google account or official credentials.';
+          roleField.classList.add('hidden');
+          roleField.classList.remove('flex');
+          submitBtn.textContent = 'Sign In to Workspace';
+          googleText.textContent = 'Continue with Google';
+        } else {
+          tabSignUp.classList.add('bg-light-surface-container-lowest', 'text-midnight-navy', 'shadow-sm');
+          tabSignIn.classList.remove('bg-light-surface-container-lowest', 'text-midnight-navy', 'shadow-sm');
+          heading.textContent = 'Create your account';
+          subheading.textContent = 'Get started with Google or register your official email.';
+          roleField.classList.remove('hidden');
+          roleField.classList.add('flex');
+          submitBtn.textContent = 'Create Account';
+          googleText.textContent = 'Sign up with Google';
+        }
+      }
+
+      on(tabSignIn, 'click', function () { setMode('signin'); });
+      on(tabSignUp, 'click', function () { setMode('signup'); });
+
+      // Password reveal toggle
+      var togglePw = document.getElementById('toggle-password');
+      var pwInput = document.getElementById('auth-password');
+      var eyeIcon = document.getElementById('password-eye');
+      on(togglePw, 'click', function () {
+        var isPw = pwInput.type === 'password';
+        pwInput.type = isPw ? 'text' : 'password';
+        eyeIcon.textContent = isPw ? 'visibility_off' : 'visibility';
+        togglePw.setAttribute('aria-label', isPw ? 'Hide password' : 'Show password');
+      });
+
+      // Google login interactive feedback
+      var googleBtn = document.getElementById('google-login-btn');
+      var googleStatus = document.getElementById('google-auth-status');
+      on(googleBtn, 'click', function () {
+        googleStatus.classList.remove('hidden');
+      });
+
+      // Navigation glue: sign in goes to the dashboard, new accounts go to profile setup.
+      on(document.getElementById('auth-form'), 'submit', function (e) {
+        e.preventDefault();
+        var isSignUp = tabSignUp.classList.contains('shadow-sm');
+        navigate(isSignUp ? '/profile-setup' : '/dashboard');
+      });
+      on(googleBtn, 'click', function () {
+        setTimeout(function () { navigate('/profile-setup'); }, 1200);
+      });
+}
+
+export function profileSetup({ on, navigate }) {
+      var chips = document.querySelectorAll('.skill-chip');
+      chips.forEach(function (chip) {
+        on(chip, 'click', function () {
+          var isActive = chip.classList.contains('bg-soft-lavender');
+          var text = chip.textContent.replace(' ✓', '');
+          if (isActive) {
+            chip.classList.remove('bg-soft-lavender', 'border-light-primary', 'text-on-soft-lavender');
+            chip.classList.add('bg-light-surface', 'border-light-outline-variant', 'text-light-on-surface');
+            chip.textContent = text;
+          } else {
+            chip.classList.remove('bg-light-surface', 'border-light-outline-variant', 'text-light-on-surface');
+            chip.classList.add('bg-soft-lavender', 'border-light-primary', 'text-on-soft-lavender');
+            chip.textContent = text + ' ✓';
+          }
+        });
+      });
+
+      var form = document.getElementById('save-profile-btn').closest('form');
+      on(form, 'submit', function (e) {
+        e.preventDefault();
+        navigate('/assessment');
+      });
+}
+
+export function dashboard({ on, navigate }) {
+      var btn = document.getElementById('dash-menu-toggle');
+      var nav = document.getElementById('dash-mobile-nav');
+      var icon = document.getElementById('dash-menu-icon');
+      if (btn && nav && icon) {
+        on(btn, 'click', function () {
+          var isHidden = nav.classList.contains('hidden');
+          nav.classList.toggle('hidden');
+          btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+          icon.textContent = isHidden ? 'close' : 'menu';
+        });
+      }
+}
+
+export function assessment({ on, navigate }) {
+      // Runs before the original Next handler: after submitting, the button leads to the skill gap report.
+      var submitted = false;
+      on(document.getElementById('next-q-btn'), 'click', function (e) {
+        var label = document.getElementById('next-q-label');
+        if (submitted) {
+          e.stopImmediatePropagation();
+          navigate('/skill-gap');
+          return;
+        }
+        if (label.textContent.trim() === 'Submit Assessment') {
+          submitted = true;
+          setTimeout(function () { label.textContent = 'View Skill Gap Analysis'; }, 0);
+        }
+      });
+      var btn = document.getElementById('assess-menu-toggle');
+      var nav = document.getElementById('assess-mobile-nav');
+      var icon = document.getElementById('assess-menu-icon');
+      if (btn && nav && icon) {
+        on(btn, 'click', function () {
+          var isHidden = nav.classList.contains('hidden');
+          nav.classList.toggle('hidden');
+          btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+          icon.textContent = isHidden ? 'close' : 'menu';
+        });
+      }
+
+      var options = document.querySelectorAll('.assess-option');
+      var feedback = document.getElementById('assess-feedback');
+      options.forEach(function (opt) {
+        on(opt, 'click', function () {
+          options.forEach(function (o) {
+            o.classList.remove('border-light-primary', 'bg-soft-lavender');
+            o.classList.add('border-light-outline-variant', 'bg-light-surface');
+          });
+          opt.classList.remove('border-light-outline-variant', 'bg-light-surface');
+          opt.classList.add('border-light-primary', 'bg-soft-lavender');
+          feedback.classList.remove('hidden');
+        });
+      });
+
+      var questions = [
+        'Which sampling approach ensures every subgroup within a heterogeneous population is represented proportionally before stage-two household selection?',
+        'In seasonal adjustment of monthly economic time series, why is calendar and trading-day adjustment applied prior to trend-cycle extraction?',
+        'Which standard governs the structural exchange of statistical data and metadata across national and international agencies?'
+      ];
+      var currentIdx = 0;
+      var qNum = document.getElementById('q-num');
+      var qText = document.getElementById('assess-question-text');
+      var bar = document.getElementById('assess-progress-bar');
+      var prevBtn = document.getElementById('prev-q-btn');
+      var nextBtn = document.getElementById('next-q-btn');
+      var nextLabel = document.getElementById('next-q-label');
+
+      function renderQuestion() {
+        qNum.textContent = currentIdx + 1;
+        qText.textContent = questions[currentIdx];
+        bar.style.width = Math.round(((currentIdx + 1) / questions.length) * 100) + '%';
+        prevBtn.disabled = currentIdx === 0;
+        nextLabel.textContent = currentIdx === questions.length - 1 ? 'Submit Assessment' : 'Next Question';
+      }
+
+      on(nextBtn, 'click', function () {
+        if (currentIdx < questions.length - 1) {
+          currentIdx += 1;
+          renderQuestion();
+        } else {
+          feedback.textContent = 'Assessment submitted! Your competency profile and skill-gap recommendations have been updated.';
+          feedback.classList.remove('hidden');
+        }
+      });
+
+      on(prevBtn, 'click', function () {
+        if (currentIdx > 0) {
+          currentIdx -= 1;
+          renderQuestion();
+        }
+      });
+}
+
+export function skillGap({ on, navigate }) {
+      // Mobile nav toggle
+      var toggleBtn = document.getElementById('portal-menu-toggle');
+      var drawer = document.getElementById('portal-mobile-nav');
+      var menuIcon = document.getElementById('portal-menu-icon');
+
+      if (toggleBtn && drawer && menuIcon) {
+        on(toggleBtn, 'click', function () {
+          var isHidden = drawer.classList.contains('hidden');
+          drawer.classList.toggle('hidden');
+          toggleBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+          menuIcon.textContent = isHidden ? 'close' : 'menu';
+        });
+      }
+
+      // Interactive competency filter pills
+      var filterBtns = document.querySelectorAll('.gap-filter-btn');
+      var rows = document.querySelectorAll('.competency-row');
+
+      filterBtns.forEach(function (btn) {
+        on(btn, 'click', function () {
+          var filter = btn.getAttribute('data-filter');
+
+          filterBtns.forEach(function (b) {
+            b.classList.remove('bg-midnight-navy', 'text-on-midnight-navy');
+            b.classList.add('bg-light-surface', 'border', 'border-light-outline-variant', 'text-light-on-surface');
+          });
+          btn.classList.remove('bg-light-surface', 'border', 'border-light-outline-variant', 'text-light-on-surface');
+          btn.classList.add('bg-midnight-navy', 'text-on-midnight-navy');
+
+          rows.forEach(function (row) {
+            var status = row.getAttribute('data-status');
+            if (filter === 'all' || status === filter) {
+              row.classList.remove('hidden');
+            } else {
+              row.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      // Interactive course start toggle
+      var courseBtns = document.querySelectorAll('.course-action-btn');
+      courseBtns.forEach(function (btn) {
+        on(btn, 'click', function () {
+          if (btn.textContent.trim() === 'Start Course') {
+            btn.textContent = 'Added to Active Path';
+            btn.classList.remove('bg-light-surface', 'border', 'border-light-outline-variant', 'text-light-on-surface');
+            btn.classList.add('bg-success-container', 'text-on-success-container');
+          }
+        });
+      });
+}
+
+export function quizStudio({ on, navigate }) {
+      // Mobile nav toggle
+      var toggleBtn = document.getElementById('admin-menu-toggle');
+      var drawer = document.getElementById('admin-mobile-nav');
+      var menuIcon = document.getElementById('admin-menu-icon');
+
+      if (toggleBtn && drawer && menuIcon) {
+        on(toggleBtn, 'click', function () {
+          var isHidden = drawer.classList.contains('hidden');
+          drawer.classList.toggle('hidden');
+          toggleBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+          menuIcon.textContent = isHidden ? 'close' : 'menu';
+        });
+      }
+
+      // Interactive trainer approval workflow
+      function updateCounts() {
+        var cards = document.querySelectorAll('.mcq-card');
+        var pending = 0;
+        var approved = 0;
+        cards.forEach(function (card) {
+          if (card.getAttribute('data-status') === 'approved') {
+            approved += 1;
+          } else {
+            pending += 1;
+          }
+        });
+        document.getElementById('pending-count').textContent = pending;
+        document.getElementById('approved-count').textContent = approved;
+        document.getElementById('publish-count-btn').textContent = approved;
+      }
+
+      var approveBtns = document.querySelectorAll('.approve-mcq-btn');
+      approveBtns.forEach(function (btn) {
+        on(btn, 'click', function () {
+          var card = btn.closest('.mcq-card');
+          var badge = card.querySelector('.status-badge');
+          var isApproved = card.getAttribute('data-status') === 'approved';
+
+          if (!isApproved) {
+            card.setAttribute('data-status', 'approved');
+            badge.textContent = 'Approved';
+            badge.classList.remove('bg-warning-container', 'text-on-warning-container');
+            badge.classList.add('bg-success-container', 'text-on-success-container');
+            btn.textContent = 'Approved ✓';
+            btn.classList.remove('bg-light-primary', 'text-light-on-primary', 'hover:bg-electric-blue');
+            btn.classList.add('bg-success-container', 'text-on-success-container');
+          } else {
+            card.setAttribute('data-status', 'pending');
+            badge.textContent = 'Pending Review';
+            badge.classList.remove('bg-success-container', 'text-on-success-container');
+            badge.classList.add('bg-warning-container', 'text-on-warning-container');
+            btn.textContent = 'Approve Question';
+            btn.classList.remove('bg-success-container', 'text-on-success-container');
+            btn.classList.add('bg-light-primary', 'text-light-on-primary', 'hover:bg-electric-blue');
+          }
+          updateCounts();
+        });
+      });
+
+      // Generate button feedback
+      var genBtn = document.getElementById('generate-drafts-btn');
+      if (genBtn) {
+        on(genBtn, 'click', function () {
+          var label = genBtn.querySelector('span:last-child');
+          var original = label.textContent;
+          label.textContent = 'Drafts Updated (Ready for Review)';
+          setTimeout(function () {
+            label.textContent = original;
+          }, 1800);
+        });
+      }
+}
