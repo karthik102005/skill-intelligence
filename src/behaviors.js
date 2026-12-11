@@ -372,46 +372,62 @@ export function quizStudio({ on, navigate }) {
         document.getElementById('publish-count-btn').textContent = approved;
       }
 
-      var approveBtns = document.querySelectorAll('.approve-mcq-btn');
-      approveBtns.forEach(function (btn) {
-        on(btn, 'click', function () {
-          var card = btn.closest('.mcq-card');
-          var badge = card.querySelector('.status-badge');
-          var isApproved = card.getAttribute('data-status') === 'approved';
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.mcq-card'));
 
-          if (!isApproved) {
-            card.setAttribute('data-status', 'approved');
-            badge.textContent = 'Approved';
-            badge.classList.remove('bg-warning-container', 'text-on-warning-container');
-            badge.classList.add('bg-success-container', 'text-on-success-container');
-            btn.textContent = 'Approved ✓';
-            btn.classList.remove('bg-light-primary', 'text-light-on-primary', 'hover:bg-electric-blue');
-            btn.classList.add('bg-success-container', 'text-on-success-container');
-          } else {
-            card.setAttribute('data-status', 'pending');
-            badge.textContent = 'Pending Review';
-            badge.classList.remove('bg-success-container', 'text-on-success-container');
-            badge.classList.add('bg-warning-container', 'text-on-warning-container');
-            btn.textContent = 'Approve Question';
-            btn.classList.remove('bg-success-container', 'text-on-success-container');
-            btn.classList.add('bg-light-primary', 'text-light-on-primary', 'hover:bg-electric-blue');
-          }
+      function setApproved(card, approved) {
+        var badge = card.querySelector('.status-badge');
+        var btn = card.querySelector('.approve-mcq-btn');
+        card.setAttribute('data-status', approved ? 'approved' : 'pending');
+        badge.textContent = approved ? 'Approved' : 'Pending Review';
+        badge.classList.toggle('bg-warning-container', !approved);
+        badge.classList.toggle('text-on-warning-container', !approved);
+        badge.classList.toggle('bg-success-container', approved);
+        badge.classList.toggle('text-on-success-container', approved);
+        btn.textContent = approved ? 'Approved ✓' : 'Approve Question';
+        btn.classList.toggle('bg-light-primary', !approved);
+        btn.classList.toggle('text-light-on-primary', !approved);
+        btn.classList.toggle('hover:bg-electric-blue', !approved);
+        btn.classList.toggle('bg-success-container', approved);
+        btn.classList.toggle('text-on-success-container', approved);
+      }
+
+      // Saved review state, keyed by card position: { status: {i: 'approved'|'pending'}, stems: {i: text} }
+      function saveCard(i, field, value) {
+        var saved = readStored(KEYS.quiz, {});
+        saved[field] = Object.assign({}, saved[field]);
+        saved[field][i] = value;
+        writeStored(KEYS.quiz, saved);
+      }
+
+      var savedQuiz = readStored(KEYS.quiz, {});
+      cards.forEach(function (card, i) {
+        var status = savedQuiz.status && savedQuiz.status[i];
+        if (status) setApproved(card, status === 'approved');
+        var stem = savedQuiz.stems && savedQuiz.stems[i];
+        if (stem) card.querySelector('.question-stem').textContent = stem;
+      });
+      updateCounts();
+
+      cards.forEach(function (card, i) {
+        on(card.querySelector('.approve-mcq-btn'), 'click', function () {
+          var approved = card.getAttribute('data-status') !== 'approved';
+          setApproved(card, approved);
+          saveCard(i, 'status', approved ? 'approved' : 'pending');
           updateCounts();
         });
-      });
 
-      // Inline question editing
-      document.querySelectorAll('.edit-mcq-btn').forEach(function (btn) {
-        on(btn, 'click', function () {
-          var stem = btn.closest('.mcq-card').querySelector('.question-stem');
+        var editBtn = card.querySelector('.edit-mcq-btn');
+        on(editBtn, 'click', function () {
+          var stem = card.querySelector('.question-stem');
           var editing = stem.getAttribute('contenteditable') === 'true';
           stem.setAttribute('contenteditable', editing ? 'false' : 'true');
           stem.classList.toggle('ring-2', !editing);
           stem.classList.toggle('ring-light-primary', !editing);
           stem.classList.toggle('rounded', !editing);
           stem.classList.toggle('p-2', !editing);
-          btn.textContent = editing ? 'Edited ✓' : 'Save Edit';
-          if (!editing) stem.focus();
+          editBtn.textContent = editing ? 'Edited ✓' : 'Save Edit';
+          if (editing) saveCard(i, 'stems', stem.textContent.trim());
+          else stem.focus();
         });
       });
 
