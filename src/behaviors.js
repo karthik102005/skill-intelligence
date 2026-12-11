@@ -308,16 +308,25 @@ export function skillGap({ on, navigate }) {
         btn.classList.remove('bg-light-surface', 'border', 'border-light-outline-variant', 'text-light-on-surface');
         btn.classList.add('bg-success-container', 'text-on-success-container');
       };
+      var markUnavailable = function (btn) {
+        btn.textContent = 'Not Available';
+        btn.disabled = true;
+        btn.classList.add('opacity-60', 'cursor-not-allowed');
+      };
       var path = readStored(KEYS.path, ['ts-13']);
       courseBtns.forEach(function (btn) {
-        if (btn.textContent.trim() === 'Start Course' && path.indexOf(courseIdFor(btn)) !== -1) markAdded(btn);
+        if (btn.textContent.trim() === 'Start Course') {
+          var id = courseIdFor(btn);
+          if (!id) markUnavailable(btn);
+          else if (path.indexOf(id) !== -1) markAdded(btn);
+        }
         on(btn, 'click', function () {
-          if (btn.textContent.trim() === 'Start Course') {
-            markAdded(btn);
-            var id = courseIdFor(btn);
-            var current = readStored(KEYS.path, ['ts-13']);
-            if (id && current.indexOf(id) === -1) writeStored(KEYS.path, current.concat(id));
-          }
+          if (btn.textContent.trim() !== 'Start Course') return;
+          var courseId = courseIdFor(btn);
+          if (!courseId) return markUnavailable(btn);
+          markAdded(btn);
+          var current = readStored(KEYS.path, ['ts-13']);
+          if (current.indexOf(courseId) === -1) writeStored(KEYS.path, current.concat(courseId));
         });
       });
 }
