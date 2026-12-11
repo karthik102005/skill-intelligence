@@ -1,3 +1,6 @@
+import { COURSES } from './data/sample.js';
+import { KEYS, readStored, writeStored } from './data/store.js';
+
 // Page interactions ported from the original design prototypes.
 // Each function receives `on` (an AbortSignal-bound addEventListener) and `navigate`.
 
@@ -294,13 +297,36 @@ export function skillGap({ on, navigate }) {
 
       // Interactive course start toggle
       var courseBtns = document.querySelectorAll('.course-action-btn');
+      var courseIdFor = function (btn) {
+        var h3 = btn.closest('article') && btn.closest('article').querySelector('h3');
+        var shown = h3 && COURSES.find(function (c) { return c.title === h3.textContent.trim(); });
+        var saved = shown && readStored(KEYS.courses, COURSES).find(function (c) { return c.id === shown.id; });
+        return saved && saved.status === 'Published' ? shown.id : null;
+      };
+      var markAdded = function (btn) {
+        btn.textContent = 'Added to Active Path';
+        btn.classList.remove('bg-light-surface', 'border', 'border-light-outline-variant', 'text-light-on-surface');
+        btn.classList.add('bg-success-container', 'text-on-success-container');
+      };
+      var markUnavailable = function (btn) {
+        btn.textContent = 'Not Available';
+        btn.disabled = true;
+        btn.classList.add('opacity-60', 'cursor-not-allowed');
+      };
+      var path = readStored(KEYS.path, ['ts-13']);
       courseBtns.forEach(function (btn) {
+        if (btn.textContent.trim() === 'Start Course') {
+          var id = courseIdFor(btn);
+          if (!id) markUnavailable(btn);
+          else if (path.indexOf(id) !== -1) markAdded(btn);
+        }
         on(btn, 'click', function () {
-          if (btn.textContent.trim() === 'Start Course') {
-            btn.textContent = 'Added to Active Path';
-            btn.classList.remove('bg-light-surface', 'border', 'border-light-outline-variant', 'text-light-on-surface');
-            btn.classList.add('bg-success-container', 'text-on-success-container');
-          }
+          if (btn.textContent.trim() !== 'Start Course') return;
+          var courseId = courseIdFor(btn);
+          if (!courseId) return markUnavailable(btn);
+          markAdded(btn);
+          var current = readStored(KEYS.path, ['ts-13']);
+          if (current.indexOf(courseId) === -1) writeStored(KEYS.path, current.concat(courseId));
         });
       });
 }

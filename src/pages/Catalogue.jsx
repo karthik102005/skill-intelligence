@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageShell, PageHeading, Card, Badge, FilterPills, SearchInput, EmptyState } from '../components/ui.jsx';
 import { COURSES, COMPETENCY_AREAS } from '../data/sample.js';
+import { KEYS, useStoredState } from '../data/store.js';
 
 const LEVELS = ['All levels', 'Foundational', 'Intermediate', 'Advanced'];
 
@@ -9,23 +10,24 @@ export default function Catalogue() {
   const [area, setArea] = useState('all');
   const [level, setLevel] = useState('All levels');
   const [query, setQuery] = useState('');
-  const [added, setAdded] = useState(() => new Set(['ts-13']));
+  const [catalogue] = useStoredState(KEYS.courses, COURSES);
+  const [path, setPath] = useStoredState(KEYS.path, ['ts-13']);
+  const added = useMemo(() => {
+    const published = new Set(catalogue.filter((c) => c.status === 'Published').map((c) => c.id));
+    return new Set(path.filter((id) => published.has(id)));
+  }, [catalogue, path]);
 
   const courses = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return COURSES.filter((c) => c.status === 'Published')
+    return catalogue.filter((c) => c.status === 'Published')
       .filter((c) => area === 'all' || (area === 'recommended' ? c.gap > 0 : c.area === area))
       .filter((c) => level === 'All levels' || c.level === level)
-      .filter((c) => !q || `${c.title} ${c.tags.join(' ')} ${c.summary}`.toLowerCase().includes(q))
+      .filter((c) => !q || `${c.title} ${(c.tags || []).join(' ')} ${c.summary || ''}`.toLowerCase().includes(q))
       .sort((a, b) => b.gap - a.gap);
-  }, [area, level, query]);
+  }, [catalogue, area, level, query]);
 
   const toggle = (id) =>
-    setAdded((prev) => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
-    });
+    setPath((prev) => (prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]));
 
   return (
     <PageShell variant="learner" active="catalogue" title="Sample Catalogue">
