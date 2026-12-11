@@ -81,8 +81,22 @@ function ScreenSwitcher() {
   );
 }
 
+const BASE = import.meta.env.BASE_URL;
+const ROOT = BASE.slice(0, -1);
+const isPrefixed = (href) => href === ROOT || href.startsWith(BASE);
+
 export default function App() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  // Prefix markup links with the deploy sub-path so new-tab and copied links stay inside the app.
+  useEffect(() => {
+    if (!ROOT) return;
+    document.querySelectorAll('a[href^="/"]').forEach((a) => {
+      const href = a.getAttribute('href');
+      if (!isPrefixed(href)) a.setAttribute('href', ROOT + href);
+    });
+  }, [pathname]);
 
   // The page markup uses plain <a href="/route"> links; route them client-side.
   const handleClick = (e) => {
@@ -91,7 +105,7 @@ export default function App() {
     const href = a?.getAttribute('href');
     if (href && href.startsWith('/') && !a.target) {
       e.preventDefault();
-      navigate(href);
+      navigate(ROOT && isPrefixed(href) ? href.slice(ROOT.length) || '/' : href);
     }
   };
 
