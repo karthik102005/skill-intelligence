@@ -27,18 +27,69 @@ Run the backend tests against the isolated H2 test database:
 npm run test:backend
 ```
 
-Run the web and Android apps in separate terminals:
+Run the backend, web, and Android apps in separate terminals:
 
 ```powershell
+npm run dev:backend
 npm run dev:web
 npm run dev:mobile
 ```
+
+The backend starts against the separate `skill_intelligence_app` database and applies this repository's Flyway migrations. The existing `skill_intelligence` database may belong to an older schema and is left untouched. Set `DB_USERNAME` and `DB_PASSWORD` in the environment before starting the backend.
+
+`npm run dev:mobile` starts Expo Go mode. Open Expo Go on the phone and scan the terminal QR code. The learner app supports sign-in, profiles, competencies, assessments, skill gaps, course recommendations, progress, and quizzes. Set the backend URL in **Connection & Settings** to an address reachable from the phone; `localhost` on a phone does not refer to the development computer. Google native sign-in needs a development build, while email/password sign-in works in Expo Go. Register a learner account before signing in when using a new local database.
 
 Web defaults to `http://localhost:5173`; the API defaults to `http://localhost:8080`. `VITE_API_BASE_URL` can override the web API URL. Android Emulator defaults to `http://10.0.2.2:8080`; set `EXPO_PUBLIC_API_BASE_URL` or update the app's connection setting for a physical device. A physical phone needs a backend address reachable on its network; no LAN address is assumed.
 
 ## Google sign-in setup
 
-Google sign-in is optional until OAuth clients are configured. Create a Google Cloud OAuth project and a **Web application** client. Add the web origins where the app runs (for local development, `http://localhost:5173`) to its authorized JavaScript origins.
+Google sign-in is optional until OAuth clients are configured. The web client supplies the ID token audience used by the backend and the mobile Google sign-in flow. Android also needs an Android OAuth client bound to this app's package and signing certificate.
+
+### 1. Create a Google Cloud project and consent screen
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) and create or select a project.
+2. Open **Google Auth Platform → Branding**. Set the app name to `Skill Intelligence`, add a user support email and developer contact email, then save.
+3. Open **Google Auth Platform → Audience**. Select **External** for personal Google accounts, or **Internal** only for accounts in your Google Workspace organization.
+4. While the app is in **Testing**, add the Google accounts that will sign in under **Test users**. Only listed test users can use an External app in testing.
+
+See Google's [web OAuth client setup](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid) for the current Console flow.
+
+### 2. Create the Web OAuth client
+
+1. Open **Google Auth Platform → Clients → Create client** and choose **Web application**.
+2. Give it a name such as `Skill Intelligence local web`.
+3. Under **Authorized JavaScript origins**, add the origins used locally:
+
+   ```text
+   http://localhost:5173
+   http://127.0.0.1:5173
+   ```
+
+4. This app uses Google's popup sign-in flow locally, so no redirect URI is needed for this setup. Add your production origin if you deploy the web app.
+5. Create the client and copy its **Client ID**, which ends with `.apps.googleusercontent.com`.
+
+The Client ID is public. Do not put the Web client secret in the web app, mobile app, README, or source control. This project verifies Google ID tokens on the backend and does not need the client secret.
+
+### 3. Create the Android OAuth client
+
+The Android client must match the app package and the SHA-1 certificate used to sign the build. The package in this repository is `in.gov.mospi.skillintelligence`.
+
+1. Run one local Android build to generate the debug signing key if it does not exist yet:
+
+   ```powershell
+   npm run android --workspace @skill-intelligence/mobile
+   ```
+
+2. In PowerShell, print the local Android debug certificate and copy its `SHA1` value:
+
+   ```powershell
+   keytool -list -v -alias androiddebugkey -keystore "$env:USERPROFILE\.android\debug.keystore" -storepass android -keypass android
+   ```
+
+3. In Google Cloud Console, open **Google Auth Platform → Clients → Create client**, choose **Android**, enter package `in.gov.mospi.skillintelligence`, and paste the SHA-1 fingerprint.
+4. Create the client. For release builds, register the SHA-1 from the release signing certificate as a separate Android client as well.
+
+See Google's [Android credential setup](https://developers.google.com/workspace/guides/create-credentials). Expo's [Google authentication guide](https://docs.expo.dev/guides/google-authentication/) explains the native setup and development-build requirement.
 
 Configure these environment variables in the corresponding app processes:
 
@@ -50,31 +101,45 @@ Configure these environment variables in the corresponding app processes:
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Android | Enables native Google sign-in; use the Web client ID |
 | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | iOS, optional | iOS OAuth client ID; needed for iOS sign-in |
 
-Client IDs are public identifiers, not client secrets. Keep server secrets out of the web and mobile app. With `GOOGLE_HOSTED_DOMAIN` unset, any Google account with a verified email may sign in; when set, the backend validates the ID token's hosted-domain claim and email domain. New Google accounts are created as learners, while existing account roles are preserved.
+For local development, set the Web client ID in each relevant PowerShell process before starting that service. Replace the placeholder with the ID copied from Google Cloud Console:
 
-For Android, also create an **Android** OAuth client using package `in.gov.mospi.skillintelligence` and the SHA-1 fingerprint of the app's signing certificate. A native development build is required; Google sign-in cannot run in Expo Go. With `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` set, build and launch the development client:
+```powershell
+# Backend terminal
+$env:GOOGLE_CLIENT_IDS = 'YOUR_WEB_CLIENT_ID.apps.googleusercontent.com'
+npm run dev:backend
+
+# Web terminal
+$env:VITE_GOOGLE_CLIENT_ID = 'YOUR_WEB_CLIENT_ID.apps.googleusercontent.com'
+npm run dev:web
+
+# Mobile terminal
+$env:EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID = 'YOUR_WEB_CLIENT_ID.apps.googleusercontent.com'
+npm run dev:mobile:dev-client
+```
+
+The Android Client ID is created in Google Cloud with the package/SHA-1 pair; this app does not ask you to copy it into an environment variable. `GOOGLE_CLIENT_IDS` is a comma-separated allowlist of accepted ID-token audiences; include the Web Client ID used by the app. With `GOOGLE_HOSTED_DOMAIN` unset, any Google account with a verified email may sign in; when set, the backend validates the hosted-domain claim and email domain. New Google accounts are created as learners, while existing account roles are preserved.
+
+A native development build is required; Google sign-in cannot run in Expo Go because its native module is unavailable there. With `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` set, build and launch the development client:
 
 ```powershell
 npm run android --workspace @skill-intelligence/mobile
-npm run dev:mobile
+npm run dev:mobile:dev-client
 ```
 
 Changing the OAuth client IDs or native config requires rebuilding the development client. Without the mobile client ID, the app continues to show email/password sign-in and the Google button is replaced with a configuration note.
 
 ## Optional local Ollama question generation
 
-Question generation is off by default. It can use a model served by Ollama on the backend machine; uploaded text is sent to that loopback service only and is not sent to a hosted AI provider. Install Ollama and pull the default configured model, `qwen3.5:4b` (about 3.3–4.0 GB):
+Question generation uses the local Ollama service by default; uploaded text is sent only to that loopback service and is not sent to a hosted AI provider. Install Ollama and run the default model, `qwen3.5:4b` (about 3.3–4.0 GB):
 
 ```powershell
 irm https://ollama.com/install.ps1 | iex
 ollama run qwen3.5:4b
 ```
 
-Keep Ollama running, then start the backend with these settings in its process environment:
+Keep Ollama running, configure PostgreSQL as described below, then start the backend. To select another installed Ollama model, set `AI_MODEL`; to disable local generation, set `AI_ENABLED=false`.
 
 ```powershell
-$env:AI_ENABLED = 'true'
-$env:AI_PROVIDER = 'ollama'
 $env:AI_MODEL = 'qwen3.5:4b'
 $env:OLLAMA_BASE_URL = 'http://127.0.0.1:11434'
 mvn -f backend\pom.xml spring-boot:run
