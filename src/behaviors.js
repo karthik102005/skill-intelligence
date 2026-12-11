@@ -583,6 +583,9 @@ export function quizStudio({ on, navigate }) {
           var count = parseInt(document.getElementById('count-select').value, 10) || 3;
           var saved = readStored(KEYS.quiz, {});
           var generated = saved.generated || [];
+          // Render drafts another tab generated first, so new drafts get the next free positions.
+          var staticCount = cards.filter(function (c) { return !c.hasAttribute('data-si-added'); }).length;
+          generated.slice(cards.length - staticCount).forEach(function (d) { buildCard(d, cards.length); });
           var used = generated.map(function (d) { return d.stem; });
           var fresh = (QUESTION_BANK[competency] || []).filter(function (q) { return used.indexOf(q.stem) === -1; }).slice(0, count);
           var label = genBtn.querySelector('span:last-child');
