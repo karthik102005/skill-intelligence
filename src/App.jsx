@@ -7,15 +7,25 @@ import Dashboard from './pages/Dashboard.jsx';
 import Assessment from './pages/Assessment.jsx';
 import SkillGap from './pages/SkillGap.jsx';
 import QuizStudio from './pages/QuizStudio.jsx';
+import Catalogue from './pages/Catalogue.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
+import TrainerFrameworks from './pages/TrainerFrameworks.jsx';
+import TrainerCatalogue from './pages/TrainerCatalogue.jsx';
+import TrainerActivity from './pages/TrainerActivity.jsx';
 
 const SCREENS = [
   { path: '/', label: 'Landing page' },
   { path: '/signin', label: 'Sign in' },
+  { path: '/forgot-password', label: 'Reset password' },
   { path: '/profile-setup', label: 'Profile setup' },
   { path: '/dashboard', label: 'Learner dashboard' },
   { path: '/assessment', label: 'Competency assessment' },
   { path: '/skill-gap', label: 'Skill gap & learning' },
+  { path: '/catalogue', label: 'Sample catalogue' },
+  { path: '/trainer/frameworks', label: 'Trainer: Competency frameworks' },
+  { path: '/trainer/catalogue', label: 'Trainer: Course catalogue' },
   { path: '/trainer/quiz-studio', label: 'Trainer: AI quiz studio' },
+  { path: '/trainer/activity', label: 'Trainer: Learner activity' },
 ];
 
 function ScrollManager() {
@@ -93,7 +103,13 @@ export default function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/assessment" element={<Assessment />} />
         <Route path="/skill-gap" element={<SkillGap />} />
+        <Route path="/catalogue" element={<Catalogue />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/trainer" element={<Navigate to="/trainer/quiz-studio" replace />} />
+        <Route path="/trainer/frameworks" element={<TrainerFrameworks />} />
+        <Route path="/trainer/catalogue" element={<TrainerCatalogue />} />
         <Route path="/trainer/quiz-studio" element={<QuizStudio />} />
+        <Route path="/trainer/activity" element={<TrainerActivity />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <ScreenSwitcher />

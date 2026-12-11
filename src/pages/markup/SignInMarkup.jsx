@@ -5,7 +5,7 @@ export default function SignInMarkup() {
 
     {/* Left Brand Panel (Hidden on mobile, visible on desktop) */}
     <aside className="hidden lg:flex lg:col-span-5 bg-gradient-to-br from-midnight-navy via-midnight-navy to-royal-indigo text-on-midnight-navy p-gutter-2xl flex-col justify-between">
-      <div className="flex items-center gap-gutter-sm">
+      <a href="/" className="flex items-center gap-gutter-sm">
         <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
           <rect width="36" height="36" rx="10" fill="#233357"></rect>
           <path d="M10 24V18.5C10 17.6716 10.6716 17 11.5 17H13.5C14.3284 17 15 17.6716 15 18.5V24H10Z" fill="#EEF0FF"></path>
@@ -14,7 +14,7 @@ export default function SignInMarkup() {
           <circle cx="25.5" cy="7.5" r="2" fill="#16A34A"></circle>
         </svg>
         <span className="font-headline text-title-lg text-on-midnight-navy">Skill Intelligence</span>
-      </div>
+      </a>
 
       <div className="flex flex-col gap-gutter-lg max-w-md">
         <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-dark-surface-container text-on-midnight-navy font-label text-label-md w-fit">
@@ -48,7 +48,7 @@ export default function SignInMarkup() {
       <div className="w-full max-w-md flex flex-col gap-gutter-lg">
 
         {/* Mobile Brand Header */}
-        <div className="flex lg:hidden items-center justify-center gap-gutter-sm">
+        <a href="/" className="flex lg:hidden items-center justify-center gap-gutter-sm">
           <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
             <rect width="36" height="36" rx="10" fill="#14213D"></rect>
             <path d="M10 24V18.5C10 17.6716 10.6716 17 11.5 17H13.5C14.3284 17 15 17.6716 15 18.5V24H10Z" fill="#EEF0FF"></path>
@@ -56,7 +56,7 @@ export default function SignInMarkup() {
             <path d="M23 24V11.5C23 10.6716 23.6716 10 24.5 10H26.5C27.3284 10 28 10.6716 28 11.5V24H23Z" fill="#2563EB"></path>
           </svg>
           <span className="font-headline text-title-lg text-midnight-navy">Skill Intelligence</span>
-        </div>
+        </a>
 
         <div className="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant shadow-lg p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-lg">
 
@@ -113,7 +113,7 @@ export default function SignInMarkup() {
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between">
                 <label htmlFor="auth-password" className="font-label text-label-md text-midnight-navy">Password</label>
-                <a href="#reset" className="font-label text-label-sm text-light-primary hover:underline">Forgot password?</a>
+                <a href="/forgot-password" className="font-label text-label-sm text-light-primary hover:underline">Forgot password?</a>
               </div>
               <div className="relative">
                 <input id="auth-password" type="password" placeholder="Enter your password" className="w-full rounded-lg border-light-outline-variant bg-light-surface font-body text-body-md text-light-on-surface pr-10 focus:border-light-primary focus:ring-light-primary" />

@@ -19,6 +19,11 @@ npm run build
 | `/assessment` | Competency assessment |
 | `/skill-gap` | Skill gap analysis & recommendations |
 | `/trainer/quiz-studio` | Trainer AI quiz generation & review |
+| `/catalogue` | Sample course catalogue (search, filters, add to path) |
+| `/forgot-password` | Password reset |
+| `/trainer/frameworks` | Trainer: competency frameworks & role targets |
+| `/trainer/catalogue` | Trainer: course catalogue (add, publish/unpublish) |
+| `/trainer/activity` | Trainer: learner activity (filters, reminders, CSV export) |
 
 The floating button at the bottom right switches between screens.
 
