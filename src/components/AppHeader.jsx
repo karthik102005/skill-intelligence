@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo.jsx';
+import { profileRole } from '../data/store.js';
 
 const NAV = {
   learner: {
@@ -27,7 +28,8 @@ const NAV = {
 
 export default function AppHeader({ variant, active }) {
   const [open, setOpen] = useState(false);
-  const { label, links, user } = NAV[variant];
+  const { label, links } = NAV[variant];
+  const user = variant === 'learner' ? { ...NAV.learner.user, role: profileRole(NAV.learner.user.role) } : NAV[variant].user;
 
   return (
     <header className="sticky top-0 z-40 bg-light-surface-container-lowest border-b border-light-outline-variant">
