@@ -123,7 +123,9 @@ export function signIn({ on, navigate }) {
       on(document.getElementById('auth-form'), 'submit', function (e) {
         e.preventDefault();
         var isSignUp = tabSignUp.classList.contains('shadow-sm');
-        navigate(isSignUp ? '/profile-setup' : '/dashboard');
+        var role = document.getElementById('auth-role').value;
+        if (role === 'trainer' && isSignUp) navigate('/trainer/quiz-studio');
+        else navigate(isSignUp ? '/profile-setup' : '/dashboard');
       });
       on(googleBtn, 'click', function () {
         setTimeout(function () { navigate('/profile-setup'); }, 1200);

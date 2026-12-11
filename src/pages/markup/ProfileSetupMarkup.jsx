@@ -6,7 +6,7 @@ export default function ProfileSetupMarkup() {
     {/* Minimal Onboarding Header */}
     <header className="bg-light-surface-container-lowest border-b border-light-outline-variant">
       <div className="max-w-4xl mx-auto px-gutter-md sm:px-gutter-lg h-16 flex items-center justify-between">
-        <div className="flex items-center gap-gutter-sm">
+        <a href="/" className="flex items-center gap-gutter-sm">
           <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
             <rect width="36" height="36" rx="10" fill="#14213D"></rect>
             <path d="M10 24V18.5C10 17.6716 10.6716 17 11.5 17H13.5C14.3284 17 15 17.6716 15 18.5V24H10Z" fill="#EEF0FF"></path>
@@ -14,7 +14,7 @@ export default function ProfileSetupMarkup() {
             <path d="M23 24V11.5C23 10.6716 23.6716 10 24.5 10H26.5C27.3284 10 28 10.6716 28 11.5V24H23Z" fill="#2563EB"></path>
           </svg>
           <span className="font-headline text-title-md text-midnight-navy">Skill Intelligence</span>
-        </div>
+        </a>
         <span className="font-label text-label-md px-3 py-1 rounded-full bg-soft-lavender text-on-soft-lavender">Step 1 of 2 • Profile Setup</span>
       </div>
     </header>

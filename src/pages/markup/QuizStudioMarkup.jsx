@@ -8,7 +8,7 @@ export default function QuizStudioMarkup() {
       <div className="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl">
         <div className="flex items-center justify-between h-16 gap-gutter-md">
           {/* Brand */}
-          <div className="flex items-center gap-gutter-sm shrink-0">
+          <a href="/" className="flex items-center gap-gutter-sm shrink-0">
             <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true" className="shrink-0">
               <rect width="36" height="36" rx="10" fill="#14213D"></rect>
               <path d="M10 24V18.5C10 17.6716 10.6716 17 11.5 17H13.5C14.3284 17 15 17.6716 15 18.5V24H10Z" fill="#EEF0FF"></path>
@@ -17,14 +17,14 @@ export default function QuizStudioMarkup() {
               <circle cx="25.5" cy="7.5" r="2" fill="#16A34A"></circle>
             </svg>
             <span className="font-headline text-title-md sm:text-title-lg text-midnight-navy" data-design-text-token="title-lg">Skill Intelligence</span>
-          </div>
+          </a>
 
           {/* Trainer Navigation */}
           <nav aria-label="Trainer Workspace Navigation" className="hidden lg:flex items-center gap-gutter-xs">
-            <a href="/skill-gap" className="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary px-3 py-2 rounded transition-colors">Competency Frameworks</a>
-            <a href="/skill-gap#recommendations" className="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary px-3 py-2 rounded transition-colors">Course Catalogue</a>
+            <a href="/trainer/frameworks" className="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary px-3 py-2 rounded transition-colors">Competency Frameworks</a>
+            <a href="/trainer/catalogue" className="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary px-3 py-2 rounded transition-colors">Course Catalogue</a>
             <a href="/trainer/quiz-studio" aria-current="page" className="font-label text-label-lg text-light-primary bg-soft-lavender px-3 py-2 rounded">AI Quiz Studio</a>
-            <a href="/dashboard" className="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary px-3 py-2 rounded transition-colors">Learner Activity</a>
+            <a href="/trainer/activity" className="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary px-3 py-2 rounded transition-colors">Learner Activity</a>
           </nav>
 
           {/* Trainer Profile + Mobile Toggle */}
@@ -46,10 +46,10 @@ export default function QuizStudioMarkup() {
         {/* Mobile Nav */}
         <div id="admin-mobile-nav" className="hidden lg:hidden pb-gutter-md border-t border-light-outline-variant pt-gutter-sm">
           <nav aria-label="Mobile Trainer Navigation" className="flex flex-col gap-gutter-xs">
-            <a href="/skill-gap" className="font-label text-label-lg text-light-on-surface px-3 py-2.5 rounded hover:bg-soft-lavender">Competency Frameworks</a>
-            <a href="/skill-gap#recommendations" className="font-label text-label-lg text-light-on-surface px-3 py-2.5 rounded hover:bg-soft-lavender">Course Catalogue</a>
+            <a href="/trainer/frameworks" className="font-label text-label-lg text-light-on-surface px-3 py-2.5 rounded hover:bg-soft-lavender">Competency Frameworks</a>
+            <a href="/trainer/catalogue" className="font-label text-label-lg text-light-on-surface px-3 py-2.5 rounded hover:bg-soft-lavender">Course Catalogue</a>
             <a href="/trainer/quiz-studio" className="font-label text-label-lg text-light-primary bg-soft-lavender px-3 py-2.5 rounded">AI Quiz Studio</a>
-            <a href="/dashboard" className="font-label text-label-lg text-light-on-surface px-3 py-2.5 rounded hover:bg-soft-lavender">Learner Activity</a>
+            <a href="/trainer/activity" className="font-label text-label-lg text-light-on-surface px-3 py-2.5 rounded hover:bg-soft-lavender">Learner Activity</a>
           </nav>
         </div>
       </div>
