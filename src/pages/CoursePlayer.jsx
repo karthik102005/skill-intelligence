@@ -24,9 +24,9 @@ export default function CoursePlayer() {
     );
   }
 
-  const modules = Array.from({ length: course.modules || 1 }, (_, i) => `${TOPICS[i % TOPICS.length]}`);
+  const modules = Array.from({ length: course.modules || 0 }, (_, i) => `${TOPICS[i % TOPICS.length]}`);
   const done = new Set(progress[course.id] || []);
-  const percent = Math.round((done.size / modules.length) * 100);
+  const percent = modules.length ? Math.round((done.size / modules.length) * 100) : 0;
   const inPath = path.includes(course.id);
   const next = modules.findIndex((_, i) => !done.has(i));
 
@@ -62,42 +62,50 @@ export default function CoursePlayer() {
         }
       />
 
-      <Card className="p-gutter-lg flex flex-col gap-gutter-sm">
-        <div className="flex items-center justify-between gap-gutter-sm">
-          <span className="font-title text-title-md text-midnight-navy">Course progress</span>
-          <span className="font-mono text-mono-md text-light-primary">{percent}%</span>
-        </div>
-        <ProgressBar value={percent} tone={percent === 100 ? 'success' : 'primary'} />
-        <p className="font-body text-body-sm text-light-on-surface-variant">
-          {done.size} of {modules.length} modules complete{next >= 0 ? ` • Up next: Module ${next + 1}` : ' • Course complete'}
-        </p>
-      </Card>
+      {modules.length === 0 ? (
+        <Card className="p-gutter-lg">
+          <EmptyState>Modules for this course have not been published yet.</EmptyState>
+        </Card>
+      ) : (
+        <>
+        <Card className="p-gutter-lg flex flex-col gap-gutter-sm">
+          <div className="flex items-center justify-between gap-gutter-sm">
+            <span className="font-title text-title-md text-midnight-navy">Course progress</span>
+            <span className="font-mono text-mono-md text-light-primary">{percent}%</span>
+          </div>
+          <ProgressBar value={percent} tone={percent === 100 ? 'success' : 'primary'} />
+          <p className="font-body text-body-sm text-light-on-surface-variant">
+            {done.size} of {modules.length} modules complete{next >= 0 ? ` • Up next: Module ${next + 1}` : ' • Course complete'}
+          </p>
+        </Card>
 
-      <Card className="divide-y divide-light-outline-variant overflow-hidden">
-        {modules.map((topic, i) => {
-          const isDone = done.has(i);
-          return (
-            <div key={i} className={`p-gutter-lg flex flex-col sm:flex-row sm:items-center gap-gutter-md ${i === next ? 'bg-soft-lavender/50' : ''}`}>
-              <span className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 font-mono text-label-md ${isDone ? 'bg-success-container text-on-success-container' : 'bg-light-surface-container-low text-light-on-surface'}`}>
-                {isDone ? <span className="material-symbols-outlined text-title-md" aria-hidden="true">check</span> : String(i + 1).padStart(2, '0')}
-              </span>
-              <div className="flex-1 min-w-0">
-                <p className="font-title text-title-md text-midnight-navy">Module {i + 1}: {topic}</p>
-                <p className="font-body text-body-sm text-light-on-surface-variant">{course.tags?.[i % (course.tags.length || 1)] || course.area} • Sample reading and practice</p>
+        <Card className="divide-y divide-light-outline-variant overflow-hidden">
+          {modules.map((topic, i) => {
+            const isDone = done.has(i);
+            return (
+              <div key={i} className={`p-gutter-lg flex flex-col sm:flex-row sm:items-center gap-gutter-md ${i === next ? 'bg-soft-lavender/50' : ''}`}>
+                <span className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 font-mono text-label-md ${isDone ? 'bg-success-container text-on-success-container' : 'bg-light-surface-container-low text-light-on-surface'}`}>
+                  {isDone ? <span className="material-symbols-outlined text-title-md" aria-hidden="true">check</span> : String(i + 1).padStart(2, '0')}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="font-title text-title-md text-midnight-navy">Module {i + 1}: {topic}</p>
+                  <p className="font-body text-body-sm text-light-on-surface-variant">{course.tags?.[i % (course.tags.length || 1)] || course.area} • Sample reading and practice</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => toggle(i)}
+                  className={`shrink-0 whitespace-nowrap px-3.5 py-2 rounded font-label text-label-md transition-colors duration-state-change ${
+                    isDone ? 'bg-success-container text-on-success-container' : 'bg-light-primary text-light-on-primary hover:bg-electric-blue'
+                  }`}
+                >
+                  {isDone ? 'Completed ✓' : 'Mark Complete'}
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => toggle(i)}
-                className={`shrink-0 whitespace-nowrap px-3.5 py-2 rounded font-label text-label-md transition-colors duration-state-change ${
-                  isDone ? 'bg-success-container text-on-success-container' : 'bg-light-primary text-light-on-primary hover:bg-electric-blue'
-                }`}
-              >
-                {isDone ? 'Completed ✓' : 'Mark Complete'}
-              </button>
-            </div>
-          );
-        })}
-      </Card>
+            );
+          })}
+        </Card>
+        </>
+      )}
 
       <div className="flex flex-wrap gap-gutter-sm">
         <Link to="/assessment" className="inline-flex items-center gap-gutter-sm px-gutter-lg py-3 rounded bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:bg-soft-lavender hover:border-light-primary transition-colors">
