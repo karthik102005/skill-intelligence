@@ -29,6 +29,9 @@ export function landing({ on, navigate }) {
       }
 
       // Interactive trainer approval button in Feature 4 mockup
+      var editDraftBtn = Array.prototype.find.call(document.querySelectorAll('button'), function (b) { return b.textContent.trim() === 'Edit Draft'; });
+      if (editDraftBtn) on(editDraftBtn, 'click', function () { navigate('/signin'); });
+
       var approveBtn = document.getElementById('approve-mcq-btn');
       if (approveBtn) {
         on(approveBtn, 'click', function () {
@@ -321,7 +324,13 @@ export function skillGap({ on, navigate }) {
           else if (path.indexOf(id) !== -1) markAdded(btn);
         }
         on(btn, 'click', function () {
-          if (btn.textContent.trim() !== 'Start Course') return;
+          var label = btn.textContent.trim();
+          if (label === 'Continue Module') return navigate('/courses/ts-13');
+          if (label === 'Added to Active Path') {
+            var addedId = courseIdFor(btn);
+            return addedId && navigate('/courses/' + addedId);
+          }
+          if (label !== 'Start Course') return;
           var courseId = courseIdFor(btn);
           if (!courseId) return markUnavailable(btn);
           markAdded(btn);
@@ -390,6 +399,56 @@ export function quizStudio({ on, navigate }) {
           updateCounts();
         });
       });
+
+      // Inline question editing
+      document.querySelectorAll('.edit-mcq-btn').forEach(function (btn) {
+        on(btn, 'click', function () {
+          var stem = btn.closest('.mcq-card').querySelector('.question-stem');
+          var editing = stem.getAttribute('contenteditable') === 'true';
+          stem.setAttribute('contenteditable', editing ? 'false' : 'true');
+          stem.classList.toggle('ring-2', !editing);
+          stem.classList.toggle('ring-light-primary', !editing);
+          stem.classList.toggle('rounded', !editing);
+          stem.classList.toggle('p-2', !editing);
+          btn.textContent = editing ? 'Edited ✓' : 'Save Edit';
+          if (!editing) stem.focus();
+        });
+      });
+
+      // Publish approved questions
+      var publishBtn = document.getElementById('publish-approved-btn');
+      if (publishBtn) {
+        on(publishBtn, 'click', function () {
+          var label = publishBtn.querySelector('span:last-child');
+          var original = label.innerHTML;
+          var count = document.querySelectorAll('.mcq-card[data-status="approved"]').length;
+          label.textContent = count ? 'Published ' + count + ' to Course Bank ✓' : 'Approve a question first';
+          publishBtn.disabled = true;
+          setTimeout(function () {
+            label.innerHTML = original;
+            document.getElementById('publish-count-btn').textContent = document.querySelectorAll('.mcq-card[data-status="approved"]').length;
+            publishBtn.disabled = false;
+          }, 2000);
+        });
+      }
+
+      // Source document upload
+      var browseBtn = Array.prototype.find.call(document.querySelectorAll('button'), function (b) { return b.textContent.trim() === 'Browse Files'; });
+      if (browseBtn) {
+        var fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = '.pdf,.docx,.txt';
+        fileInput.className = 'hidden';
+        browseBtn.after(fileInput);
+        on(browseBtn, 'click', function () { fileInput.click(); });
+        on(fileInput, 'change', function () {
+          var file = fileInput.files && fileInput.files[0];
+          if (!file) return;
+          var nameEl = Array.prototype.find.call(document.querySelectorAll('p.truncate'), function (p) { return /\.(pdf|docx|txt)$/i.test(p.textContent.trim()); });
+          if (nameEl) nameEl.textContent = file.name;
+          browseBtn.textContent = 'Replace File';
+        });
+      }
 
       // Generate button feedback
       var genBtn = document.getElementById('generate-drafts-btn');

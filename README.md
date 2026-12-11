@@ -20,6 +20,7 @@ npm run build
 | `/skill-gap` | Skill gap analysis & recommendations |
 | `/trainer/quiz-studio` | Trainer AI quiz generation & review |
 | `/catalogue` | Sample course catalogue (search, filters, add to path) |
+| `/courses/:id` | Course modules with saved progress |
 | `/forgot-password` | Password reset |
 | `/trainer/frameworks` | Trainer: competency frameworks & role targets |
 | `/trainer/catalogue` | Trainer: course catalogue (add, publish/unpublish) |

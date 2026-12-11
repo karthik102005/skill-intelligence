@@ -76,7 +76,9 @@ export default function Catalogue() {
                   <span className="font-mono text-label-md text-light-on-surface-variant">{c.duration}</span>
                 </div>
                 <div className="flex flex-col gap-gutter-xs">
-                  <h2 className="font-title text-title-lg text-midnight-navy">{c.title}</h2>
+                  <h2 className="font-title text-title-lg text-midnight-navy">
+                    <Link to={`/courses/${c.id}`} className="hover:text-light-primary transition-colors">{c.title}</Link>
+                  </h2>
                   <p className="font-body text-body-sm text-light-on-surface-variant">{c.summary}</p>
                 </div>
                 <div className="flex flex-wrap gap-gutter-xs">
@@ -89,6 +91,10 @@ export default function Catalogue() {
                 )}
                 <div className="mt-auto pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
                   <span className="font-label text-label-sm text-light-on-surface-variant">{c.modules} modules • {c.area}</span>
+                  <div className="flex items-center gap-gutter-xs shrink-0">
+                  {isAdded && (
+                    <Link to={`/courses/${c.id}`} className="whitespace-nowrap px-3 py-2 rounded font-label text-label-md text-light-primary hover:bg-soft-lavender transition-colors">Open</Link>
+                  )}
                   <button
                     type="button"
                     onClick={() => toggle(c.id)}
@@ -96,8 +102,9 @@ export default function Catalogue() {
                       isAdded ? 'bg-success-container text-on-success-container' : 'bg-light-primary text-light-on-primary hover:bg-electric-blue'
                     }`}
                   >
-                    {isAdded ? 'In Active Path ✓' : 'Add to Path'}
+                    {isAdded ? 'In Path ✓' : 'Add to Path'}
                   </button>
+                  </div>
                 </div>
               </Card>
             );
