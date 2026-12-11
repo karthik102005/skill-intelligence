@@ -255,9 +255,11 @@ export function assessment({ on, navigate }) {
       var feedback = document.getElementById('assess-feedback');
       var answeredText = feedback.textContent.trim();
       var answers = [];
+      var scored = false;
       var domainEl = Array.prototype.find.call(document.querySelectorAll('span'), function (sp) { return sp.textContent.trim().indexOf('Domain:') === 0; });
       options.forEach(function (opt) {
         on(opt, 'click', function () {
+          if (scored) return;
           options.forEach(function (o) {
             o.classList.remove('border-light-primary', 'bg-soft-lavender');
             o.classList.add('border-light-outline-variant', 'bg-light-surface');
@@ -309,14 +311,18 @@ export function assessment({ on, navigate }) {
           currentIdx += 1;
           renderQuestion();
         } else {
+          scored = true;
+          prevBtn.disabled = true;
+          options.forEach(function (o) { o.classList.add('cursor-default'); });
           var correct = ASSESSMENT.filter(function (q, i) { return answers[i] === q.answer; }).length;
+          writeStored(KEYS.assessment, { correct: correct, total: ASSESSMENT.length, at: Date.now() });
           feedback.textContent = 'Assessment submitted! You answered ' + correct + ' of ' + ASSESSMENT.length + ' correctly. Your competency profile and skill-gap recommendations have been updated.';
           feedback.classList.remove('hidden');
         }
       });
 
       on(prevBtn, 'click', function () {
-        if (currentIdx > 0) {
+        if (!scored && currentIdx > 0) {
           currentIdx -= 1;
           renderQuestion();
         }
@@ -325,6 +331,16 @@ export function assessment({ on, navigate }) {
 
 export function skillGap({ on, navigate }) {
       applyProfileRole();
+      document.querySelectorAll('[data-si-added]').forEach(function (el) { el.remove(); });
+      var result = readStored(KEYS.assessment, null);
+      var benchmark = Array.prototype.find.call(document.querySelectorAll('p'), function (p) { return p.textContent.trim() === 'Target benchmark: 85'; });
+      if (result && benchmark) {
+        var latest = document.createElement('p');
+        latest.setAttribute('data-si-added', '');
+        latest.className = 'font-body text-body-sm text-light-on-surface-variant';
+        latest.textContent = 'Latest assessment: ' + result.correct + ' of ' + result.total + ' correct (' + new Date(result.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ')';
+        benchmark.after(latest);
+      }
       // Mobile nav toggle
       var toggleBtn = document.getElementById('portal-menu-toggle');
       var drawer = document.getElementById('portal-mobile-nav');
@@ -525,7 +541,7 @@ export function quizStudio({ on, navigate }) {
       cards.forEach(bindCard);
       var savedQuiz = readStored(KEYS.quiz, {});
       (savedQuiz.generated || []).forEach(function (draft) { buildCard(draft, cards.length); });
-      cards.forEach(function (card, i) {
+      function restoreCard(card, i, savedQuiz) {
         var status = savedQuiz.status && savedQuiz.status[i];
         if (status) setApproved(card, status === 'approved');
         var stem = savedQuiz.stems && savedQuiz.stems[i];
@@ -534,7 +550,8 @@ export function quizStudio({ on, navigate }) {
           stemEl.textContent = stem;
           stemEl.classList.add('whitespace-pre-line');
         }
-      });
+      }
+      cards.forEach(function (card, i) { restoreCard(card, i, savedQuiz); });
       updateCounts();
       updateQueueNote();
 
@@ -583,6 +600,13 @@ export function quizStudio({ on, navigate }) {
           var count = parseInt(document.getElementById('count-select').value, 10) || 3;
           var saved = readStored(KEYS.quiz, {});
           var generated = saved.generated || [];
+          // Render drafts another tab generated first, so new drafts get the next free positions.
+          var staticCount = cards.filter(function (c) { return !c.hasAttribute('data-si-added'); }).length;
+          generated.slice(cards.length - staticCount).forEach(function (d) {
+            var i = cards.length;
+            buildCard(d, i);
+            restoreCard(cards[i], i, saved);
+          });
           var used = generated.map(function (d) { return d.stem; });
           var fresh = (QUESTION_BANK[competency] || []).filter(function (q) { return used.indexOf(q.stem) === -1; }).slice(0, count);
           var label = genBtn.querySelector('span:last-child');

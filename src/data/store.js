@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export const KEYS = { courses: 'si.courses', path: 'si.path', targets: 'si.targets', progress: 'si.progress', quiz: 'si.quiz', profile: 'si.profile' };
+export const KEYS = { courses: 'si.courses', path: 'si.path', targets: 'si.targets', progress: 'si.progress', quiz: 'si.quiz', profile: 'si.profile', assessment: 'si.assessment' };
 
 export function readStored(key, fallback) {
   try {
