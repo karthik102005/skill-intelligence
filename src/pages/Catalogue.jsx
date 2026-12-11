@@ -12,7 +12,10 @@ export default function Catalogue() {
   const [query, setQuery] = useState('');
   const [catalogue] = useStoredState(KEYS.courses, COURSES);
   const [path, setPath] = useStoredState(KEYS.path, ['ts-13']);
-  const added = useMemo(() => new Set(path), [path]);
+  const added = useMemo(() => {
+    const published = new Set(catalogue.filter((c) => c.status === 'Published').map((c) => c.id));
+    return new Set(path.filter((id) => published.has(id)));
+  }, [catalogue, path]);
 
   const courses = useMemo(() => {
     const q = query.trim().toLowerCase();
