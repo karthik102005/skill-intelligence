@@ -541,7 +541,7 @@ export function quizStudio({ on, navigate }) {
       cards.forEach(bindCard);
       var savedQuiz = readStored(KEYS.quiz, {});
       (savedQuiz.generated || []).forEach(function (draft) { buildCard(draft, cards.length); });
-      cards.forEach(function (card, i) {
+      function restoreCard(card, i, savedQuiz) {
         var status = savedQuiz.status && savedQuiz.status[i];
         if (status) setApproved(card, status === 'approved');
         var stem = savedQuiz.stems && savedQuiz.stems[i];
@@ -550,7 +550,8 @@ export function quizStudio({ on, navigate }) {
           stemEl.textContent = stem;
           stemEl.classList.add('whitespace-pre-line');
         }
-      });
+      }
+      cards.forEach(function (card, i) { restoreCard(card, i, savedQuiz); });
       updateCounts();
       updateQueueNote();
 
@@ -601,7 +602,11 @@ export function quizStudio({ on, navigate }) {
           var generated = saved.generated || [];
           // Render drafts another tab generated first, so new drafts get the next free positions.
           var staticCount = cards.filter(function (c) { return !c.hasAttribute('data-si-added'); }).length;
-          generated.slice(cards.length - staticCount).forEach(function (d) { buildCard(d, cards.length); });
+          generated.slice(cards.length - staticCount).forEach(function (d) {
+            var i = cards.length;
+            buildCard(d, i);
+            restoreCard(cards[i], i, saved);
+          });
           var used = generated.map(function (d) { return d.stem; });
           var fresh = (QUESTION_BANK[competency] || []).filter(function (q) { return used.indexOf(q.stem) === -1; }).slice(0, count);
           var label = genBtn.querySelector('span:last-child');
