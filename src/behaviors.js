@@ -404,7 +404,11 @@ export function quizStudio({ on, navigate }) {
         var status = savedQuiz.status && savedQuiz.status[i];
         if (status) setApproved(card, status === 'approved');
         var stem = savedQuiz.stems && savedQuiz.stems[i];
-        if (stem) card.querySelector('.question-stem').textContent = stem;
+        if (stem) {
+          var stemEl = card.querySelector('.question-stem');
+          stemEl.textContent = stem;
+          stemEl.classList.add('whitespace-pre-line');
+        }
       });
       updateCounts();
 
@@ -426,7 +430,8 @@ export function quizStudio({ on, navigate }) {
           stem.classList.toggle('rounded', !editing);
           stem.classList.toggle('p-2', !editing);
           editBtn.textContent = editing ? 'Edited ✓' : 'Save Edit';
-          if (editing) saveCard(i, 'stems', stem.textContent.trim());
+          stem.classList.add('whitespace-pre-line');
+          if (editing) saveCard(i, 'stems', stem.innerText.trim());
           else stem.focus();
         });
       });
