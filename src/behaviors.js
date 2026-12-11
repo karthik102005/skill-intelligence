@@ -315,6 +315,7 @@ export function assessment({ on, navigate }) {
           prevBtn.disabled = true;
           options.forEach(function (o) { o.classList.add('cursor-default'); });
           var correct = ASSESSMENT.filter(function (q, i) { return answers[i] === q.answer; }).length;
+          writeStored(KEYS.assessment, { correct: correct, total: ASSESSMENT.length, at: Date.now() });
           feedback.textContent = 'Assessment submitted! You answered ' + correct + ' of ' + ASSESSMENT.length + ' correctly. Your competency profile and skill-gap recommendations have been updated.';
           feedback.classList.remove('hidden');
         }
@@ -330,6 +331,16 @@ export function assessment({ on, navigate }) {
 
 export function skillGap({ on, navigate }) {
       applyProfileRole();
+      document.querySelectorAll('[data-si-added]').forEach(function (el) { el.remove(); });
+      var result = readStored(KEYS.assessment, null);
+      var benchmark = Array.prototype.find.call(document.querySelectorAll('p'), function (p) { return p.textContent.trim() === 'Target benchmark: 85'; });
+      if (result && benchmark) {
+        var latest = document.createElement('p');
+        latest.setAttribute('data-si-added', '');
+        latest.className = 'font-body text-body-sm text-light-on-surface-variant';
+        latest.textContent = 'Latest assessment: ' + result.correct + ' of ' + result.total + ' correct (' + new Date(result.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ')';
+        benchmark.after(latest);
+      }
       // Mobile nav toggle
       var toggleBtn = document.getElementById('portal-menu-toggle');
       var drawer = document.getElementById('portal-mobile-nav');
