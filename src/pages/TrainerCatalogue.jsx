@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageShell, PageHeading, Card, Badge, FilterPills, SearchInput, StatCard, EmptyState, PrimaryButton } from '../components/ui.jsx';
 import { COURSES, COMPETENCY_AREAS } from '../data/sample.js';
+import { KEYS, useStoredState } from '../data/store.js';
 
 const EMPTY = { title: '', area: COMPETENCY_AREAS[0], level: 'Foundational', duration: '' };
 
 export default function TrainerCatalogue() {
-  const [courses, setCourses] = useState(COURSES);
+  const [courses, setCourses] = useStoredState(KEYS.courses, COURSES);
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
   const [showForm, setShowForm] = useState(false);

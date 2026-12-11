@@ -1,3 +1,6 @@
+import { COURSES } from './data/sample.js';
+import { KEYS, readStored, writeStored } from './data/store.js';
+
 // Page interactions ported from the original design prototypes.
 // Each function receives `on` (an AbortSignal-bound addEventListener) and `navigate`.
 
@@ -294,12 +297,25 @@ export function skillGap({ on, navigate }) {
 
       // Interactive course start toggle
       var courseBtns = document.querySelectorAll('.course-action-btn');
+      var courseIdFor = function (btn) {
+        var h3 = btn.closest('article') && btn.closest('article').querySelector('h3');
+        var course = h3 && COURSES.find(function (c) { return c.title === h3.textContent.trim(); });
+        return course ? course.id : null;
+      };
+      var markAdded = function (btn) {
+        btn.textContent = 'Added to Active Path';
+        btn.classList.remove('bg-light-surface', 'border', 'border-light-outline-variant', 'text-light-on-surface');
+        btn.classList.add('bg-success-container', 'text-on-success-container');
+      };
+      var path = readStored(KEYS.path, ['ts-13']);
       courseBtns.forEach(function (btn) {
+        if (btn.textContent.trim() === 'Start Course' && path.indexOf(courseIdFor(btn)) !== -1) markAdded(btn);
         on(btn, 'click', function () {
           if (btn.textContent.trim() === 'Start Course') {
-            btn.textContent = 'Added to Active Path';
-            btn.classList.remove('bg-light-surface', 'border', 'border-light-outline-variant', 'text-light-on-surface');
-            btn.classList.add('bg-success-container', 'text-on-success-container');
+            markAdded(btn);
+            var id = courseIdFor(btn);
+            var current = readStored(KEYS.path, ['ts-13']);
+            if (id && current.indexOf(id) === -1) writeStored(KEYS.path, current.concat(id));
           }
         });
       });

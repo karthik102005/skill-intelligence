@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { PageShell, PageHeading, Card, Badge, FilterPills, ProgressBar, StatCard } from '../components/ui.jsx';
 import { FRAMEWORKS } from '../data/sample.js';
+import { KEYS, useStoredState } from '../data/store.js';
 
 export default function TrainerFrameworks() {
   const [frameworkId, setFrameworkId] = useState(FRAMEWORKS[0].id);
-  const [targets, setTargets] = useState(() =>
+  const [savedTargets, setSavedTargets] = useStoredState(
+    KEYS.targets,
     Object.fromEntries(FRAMEWORKS.flatMap((f) => f.competencies.map((c) => [`${f.id}:${c.name}`, c.target]))),
   );
+  const [targets, setTargets] = useState(savedTargets);
   const [saved, setSaved] = useState(false);
 
   const framework = FRAMEWORKS.find((f) => f.id === frameworkId);
@@ -29,7 +32,10 @@ export default function TrainerFrameworks() {
         action={
           <button
             type="button"
-            onClick={() => setSaved(true)}
+            onClick={() => {
+              setSavedTargets(targets);
+              setSaved(true);
+            }}
             className={`inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded font-label text-label-lg shadow-sm transition-colors duration-state-change shrink-0 ${
               saved ? 'bg-success-container text-on-success-container' : 'bg-light-primary text-light-on-primary hover:bg-electric-blue'
             }`}
