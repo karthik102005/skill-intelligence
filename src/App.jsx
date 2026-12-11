@@ -8,6 +8,7 @@ import Assessment from './pages/Assessment.jsx';
 import SkillGap from './pages/SkillGap.jsx';
 import QuizStudio from './pages/QuizStudio.jsx';
 import Catalogue from './pages/Catalogue.jsx';
+import CoursePlayer from './pages/CoursePlayer.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
 import TrainerFrameworks from './pages/TrainerFrameworks.jsx';
 import TrainerCatalogue from './pages/TrainerCatalogue.jsx';
@@ -22,6 +23,7 @@ const SCREENS = [
   { path: '/assessment', label: 'Competency assessment' },
   { path: '/skill-gap', label: 'Skill gap & learning' },
   { path: '/catalogue', label: 'Sample catalogue' },
+  { path: '/courses/ts-13', label: 'Course: Time Series' },
   { path: '/trainer/frameworks', label: 'Trainer: Competency frameworks' },
   { path: '/trainer/catalogue', label: 'Trainer: Course catalogue' },
   { path: '/trainer/quiz-studio', label: 'Trainer: AI quiz studio' },
@@ -104,6 +106,7 @@ export default function App() {
         <Route path="/assessment" element={<Assessment />} />
         <Route path="/skill-gap" element={<SkillGap />} />
         <Route path="/catalogue" element={<Catalogue />} />
+        <Route path="/courses/:id" element={<CoursePlayer />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/trainer" element={<Navigate to="/trainer/quiz-studio" replace />} />
         <Route path="/trainer/frameworks" element={<TrainerFrameworks />} />
